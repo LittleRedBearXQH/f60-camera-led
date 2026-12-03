@@ -1,0 +1,92 @@
+{
+  "converter_file": "libcampm_isp2.7.so",
+  "sha256": "c2484f6d43d70a7cf8075a58fbef8400d8bab9badadde87df8ebaeabdba1ac53",
+  "function": "_pm_cfa_convert_param",
+  "address": "0x30b90",
+  "models": {
+    "ov13b10_179": {
+      "cfa_level0": {
+        "bypass": 0,
+        "grid_thr": 500,
+        "min_grid_new": 6138,
+        "grid_gain_new": 1,
+        "strong_edge_thr": 127,
+        "uni_dir_intplt_thr_new": 20,
+        "cdcr_adj_factor": 8,
+        "smooth_area_thr": 0,
+        "readblue_high_sat_thr": 280,
+        "weight_control_bypass": 1,
+        "grid_dir_weight_t1": 8,
+        "grid_dir_weight_t2": 8,
+        "round_diff_03_thr": 100,
+        "low_lux_03_thr": 100,
+        "round_diff_12_thr": 200,
+        "low_lux_12_thr": 200
+      },
+      "black_level_14bit": [
+        1024,
+        1024,
+        1024,
+        1024
+      ],
+      "cce_normal_matrix": [
+        77,
+        150,
+        29,
+        -43,
+        -85,
+        128,
+        128,
+        -107,
+        -21
+      ],
+      "hashes": {
+        "CFAI_20569.bin": "be100d423098e36f35fa5663747510fadad0b1297b403ea738177b8e7b21e8e6",
+        "BLC_16386.bin": "c00b0f4c7677e759a30b1313d0baaab7bb2789940d7d764020b1f94a12ade0c1",
+        "CCE_16407.bin": "0ec233c78cdc4470555f7ccb5f4f220bbea703ee10898b113b5b1c46eeec4f27"
+      }
+    },
+    "gc02m3_117": {
+      "cfa_level0": {
+        "bypass": 0,
+        "grid_thr": 100,
+        "min_grid_new": 6138,
+        "grid_gain_new": 1,
+        "strong_edge_thr": 16,
+        "uni_dir_intplt_thr_new": 20,
+        "cdcr_adj_factor": 8,
+        "smooth_area_thr": 2800,
+        "readblue_high_sat_thr": 80,
+        "weight_control_bypass": 1,
+        "grid_dir_weight_t1": 8,
+        "grid_dir_weight_t2": 8,
+        "round_diff_03_thr": 50,
+        "low_lux_03_thr": 200,
+        "round_diff_12_thr": 100,
+        "low_lux_12_thr": 300
+      },
+      "black_level_14bit": [
+        1024,
+        1024,
+        1024,
+        1024
+      ],
+      "cce_normal_matrix": [
+        77,
+        150,
+        29,
+        -43,
+        -85,
+        128,
+        128,
+        -107,
+        -21
+      ],
+      "hashes": {
+        "CFAI_20569.bin": "0f3fbed823b576385f14ca9bb50af439958629c3c9d395737de30ef153bdf4ba",
+        "BLC_16386.bin": "07f208b9c268938e3d7b4029c34b83c0d91231f088e4ae23ca2448c5003980f4",
+        "CCE_16407.bin": "0c09d8a0b4ca26f3b04ce2385412be35ed2d433b21494b972a475c310b96f058"
+      }
+    }
+  }
+}

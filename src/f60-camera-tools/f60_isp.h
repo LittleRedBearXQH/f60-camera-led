@@ -12,6 +12,7 @@ struct f60_isp {
 };
 /* Half-resolution RGB: one complete Bayer cell per output pixel. */
 int f60_rgb(struct f60_isp *, const uint16_t *, unsigned char *);
+int f60_nv12_rgb(struct f60_isp *, const uint8_t *, unsigned char *);
 int f60_jpeg(const unsigned char *, unsigned, unsigned, int,
              unsigned char **, unsigned long *);
 struct f60_avi;

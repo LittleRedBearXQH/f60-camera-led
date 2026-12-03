@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-03",
+  "kernel": "6.18.54-changxing60-bringup4 #56",
+  "hardware_isp_binary_sha256": "a2606afc426eb8aaa03b0a4f0e951c6af8c84e6c465ab6f6b9bcdcb5088ab1c3",
+  "raw_fallback_binary_sha256": "eb790b1090b52dcd3b61e7432de32c767406d626b5a75df1893cfb691005c8f5",
+  "kernel_modules": "unchanged r3 cohort",
+  "hardware_pipeline": ["sensor RAW10", "BLC", "CFA using per-sensor factory level 0", "CCE normal matrix", "DCAM YUV", "ISP NV12"],
+  "software_pipeline": ["gray-world AWB", "half-size RGB", "sRGB tone curve", "libjpeg-turbo JPEG", "MJPEG AVI"],
+  "bars": {"nv12_resolution": [1920,1080], "bytes": 3110400, "correct_color_order": true, "sentinel_bytes_remaining": 0},
+  "rear": {
+    "sensor": "OV13B10", "nv12": [1920,1080], "jpeg": [960,540],
+    "ae_readback": {"lines": 1580,"gain_base128": 1984},
+    "awb_rgb": [1.760,1.0,1.625],
+    "af": {"actuator": "GT9772", "selected": 352, "score_before": 0.005741, "peak": 0.015095, "optical_photo_verified": true},
+    "stress_video": {"target_fps": 15,"actual_fps": 6.198188,"frames_decoded": 60,"duration_seconds": 9.680248,"full_decode_exit_code": 0}
+  },
+  "front": {
+    "sensor": "GC02M3", "nv12": [1600,1200], "jpeg": [800,600],
+    "ae_readback": {"lines": 1286,"gain_base128": 1441},
+    "awb_rgb": [1.264,1.0,1.469],
+    "af": "fixed focus; rejected",
+    "stress_video": {"target_fps": 15,"actual_fps": 6.842607,"frames_decoded": 45,"duration_seconds": 6.576441,"full_decode_exit_code": 0}
+  },
+  "interruption": {"signal": "SIGINT", "expected_program_exit": 1, "partial_frames_decoded": 7, "partial_video_valid": true, "camera_debug_counts_all_zero": true, "camera_allocated_bytes_after_close": 0},
+  "release_package_smoke": {
+    "all_internal_sha256_verified_on_device": true,
+    "rear": {"frames_decoded": 10, "duration_seconds": 2.001198, "target_fps": 5, "full_decode_exit_code": 0, "af_selected": 352, "af_score_peak": 0.015375},
+    "front": {"frames_decoded": 10, "duration_seconds": 2.034565, "target_fps": 5, "full_decode_exit_code": 0},
+    "raw_fallback_optical_jpeg_pass": true,
+    "front_af_rejected_exit_code": 2,
+    "camera_modules_unloaded": true,
+    "system_iommu_left_loaded": true,
+    "final_camera_allocated_bytes": 0,
+    "reboot_required": false
+  },
+  "known_limits": ["software JPEG encoding", "single-shot contrast AF", "approximate software AWB", "no calibrated CCM/LSC/denoise", "no V4L2/network service", "no hardware JPEG/H.264/H.265"]
+}

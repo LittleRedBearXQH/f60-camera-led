@@ -24,6 +24,12 @@
 #define __user
 #include "sprd_sensor.h"
 #include "sprd_img.h"
+#ifdef F60_HARDWARE_ISP_PROBE
+#include "f60_hw_isp.h"
+#define HW_ISP 1
+#else
+#define HW_ISP 0
+#endif
 #define ARRAY_SIZE(a) (sizeof(a)/sizeof((a)[0]))
 struct sensor_op { unsigned long command; uint32_t value, extra; };
 struct sensor_mode {
@@ -46,7 +52,7 @@ static volatile sig_atomic_t interrupted;
 struct options {
     const char *jpeg,*video,*input,*bayer;
     unsigned frames, fps, settle, exposure, gain, black, quality, focus;
-    bool ae,awb,af,focus_set;
+    bool ae,awb,af,focus_set,bars;
 };
 static struct options opt={.frames=30,.fps=5,.black=64,.quality=90};
 static void usage(const char *name)
@@ -54,7 +60,7 @@ static void usage(const char *name)
     printf("Usage: %s --model ov13b10|gc02m3 [--mode 1] [options]\n"
         "  --plan                           no device access (default)\n"
         "  --hardware --identify            read sensor identity\n"
-        "  --hardware --capture FILE        unpacked RAW10 in LE16\n"
+        "  --hardware --capture FILE        %s\n"
         "  --hardware --jpeg FILE           half-resolution color JPEG\n"
         "  --hardware --video FILE          MJPEG AVI, no audio\n"
         "  --frames N --fps N               video frames (1..1000), target fps (1..30)\n"
@@ -65,7 +71,7 @@ static void usage(const char *name)
         "  --bayer bggr|rggb|grbg|gbrg       override stock Bayer order\n"
         "  --input RAW --jpeg FILE          offline conversion, no hardware\n"
         "  --test-pattern                   OV13B10 generated bars, not optical image\n",
-        name);
+        name,HW_ISP?"full-resolution NV12 from hardware ISP":"unpacked RAW10 in LE16");
 }
 static double monotime(void)
 { struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return t.tv_sec+t.tv_nsec/1e9; }
@@ -197,8 +203,8 @@ static double focus_score(const uint16_t *raw,unsigned w,unsigned h)
     double edges=0,total=0;size_t n=0;
     /* Central half of the scene; compare the same Bayer phase. */
     for (unsigned y=h/4;y<3*h/4;y+=4) for (unsigned x=w/4;x+2<3*w/4;x+=4) {
-        double a=fmax(0,(double)raw[y*w+x]-opt.black);
-        double b=fmax(0,(double)raw[y*w+x+2]-opt.black);
+        double a=HW_ISP?((const uint8_t *)raw)[y*w+x]:fmax(0,(double)raw[y*w+x]-opt.black);
+        double b=HW_ISP?((const uint8_t *)raw)[y*w+x+2]:fmax(0,(double)raw[y*w+x+2]-opt.black);
         edges+=(a-b)*(a-b);total+=a+b;n++;
     }
     double mean=total/(2*n);
@@ -216,7 +222,8 @@ static int process(const uint16_t *raw,const struct sensor_mode *sm,
     size_t size=(size_t)(sm->width/2)*(sm->height/2)*3;
     bool render=avi || (last && opt.jpeg);
     unsigned char *rgb=render?malloc(size):NULL,*jpg=NULL;unsigned long n=0;int ret=-1;
-    if ((render && !rgb) || f60_rgb(isp,raw,rgb)) goto out;
+    if (render && !rgb) goto out;
+    if (HW_ISP?f60_nv12_rgb(isp,(const uint8_t *)raw,rgb):f60_rgb(isp,raw,rgb)) goto out;
     if (avi || (last && opt.jpeg)) {
         if (f60_jpeg(rgb,sm->width/2,sm->height/2,opt.quality,&jpg,&n)) goto out;
         if (avi && f60_avi_frame(avi,jpg,n)) goto out;
@@ -251,6 +258,13 @@ static int capture(int sensor,const struct sensor_model *m,const struct sensor_m
     if (command(image,SPRD_IMG_IO_SET_KEY,&key,"camera handshake") ||
         command(image,SPRD_IMG_IO_GET_DCAM_RES,&res,"camera resources")) goto out;
     resources=true;
+#ifdef F60_HARDWARE_ISP_PROBE
+    /* Vendor query also initializes module->iommu_enable for shared frames. */
+    uint32_t iommu=0;
+    if (command(image,SPRD_IMG_IO_GET_IOMMU_STATUS,&iommu,"IOMMU mode") || iommu!=1) {
+        fputs("Hardware ISP requires the verified camera IOMMU path\n",stderr);goto out;
+    }
+#endif
     /* GET_DCAM_RES returns capture/path bit pairs, not a boolean. */
     if (res.flag!=(DCAM_RES_DCAM0_CAP|DCAM_RES_DCAM0_PATH) &&
         res.flag!=(DCAM_RES_DCAM1_CAP|DCAM_RES_DCAM1_PATH) &&
@@ -260,9 +274,11 @@ static int capture(int sensor,const struct sensor_model *m,const struct sensor_m
     struct sprd_img_size size={.w=sm->width,.h=sm->height};
     struct sprd_img_rect rect={.w=sm->width,.h=sm->height};
     struct sprd_img_sensor_if input={.if_type=DCAM_CAP_IF_CSI2,.img_fmt=DCAM_CAP_MODE_RAWRGB,
-        .img_ptn=0,.if_spec.mipi={.bits_per_pxl=m->bpp,.lane_num=m->lanes}};
-    output=(struct sprd_img_parm){.scene_mode=DCAM_SCENE_MODE_PREVIEW,.need_isp_tool=1,
-        .sensor_id=m->slot,.sn_fmt=IMG_PIX_FMT_GREY,.pixel_fmt=IMG_PIX_FMT_GREY,.crop_rect=rect,.dst_size=size};
+        .img_ptn=HW_ISP?(!strcmp(m->name,"ov13b10")?2:1):0,
+        .if_spec.mipi={.bits_per_pxl=m->bpp,.lane_num=m->lanes}};
+    output=(struct sprd_img_parm){.scene_mode=DCAM_SCENE_MODE_PREVIEW,.need_isp_tool=HW_ISP?0:1,
+        .sensor_id=m->slot,.sn_fmt=IMG_PIX_FMT_GREY,.pixel_fmt=HW_ISP?IMG_PIX_FMT_NV12:IMG_PIX_FMT_GREY,
+        .crop_rect=rect,.dst_size=size};
     uint32_t channel=UINT32_MAX;
     if (command(image,SPRD_IMG_IO_SET_MODE,&mode,"capture mode") ||
         command(image,SPRD_IMG_IO_SET_SENSOR_IF,&input,"sensor interface") ||
@@ -274,6 +290,10 @@ static int capture(int sensor,const struct sensor_model *m,const struct sensor_m
     struct sprd_dcam_raw_fmt format={.ch_id=channel,.sensor_raw_fmt=1,.dcam_raw_fmt=1};
     if (command(image,SPRD_IMG_IO_SET_DCAM_RAW_FMT,&format,"RAW format") ||
         command(image,SPRD_IMG_IO_CHECK_FMT,&output,"pipeline")) goto out;
+#ifdef F60_HARDWARE_ISP_PROBE
+    if (f60_hw_isp_prepare(image,m->slot==1,opt.bars,opt.black)) goto out;
+    output.frame_addr_array[0].u=(size_t)sm->width*sm->height;
+#endif
     heap=open("/dev/sprd_camera_heap",O_RDWR|O_CLOEXEC);
     if (heap<0) { perror("open camera heap"); goto out; }
     output.buffer_count=1;
@@ -329,13 +349,21 @@ static int capture(int sensor,const struct sensor_model *m,const struct sensor_m
             struct dma_buf_sync sync={.flags=DMA_BUF_SYNC_START|DMA_BUF_SYNC_READ};
             if (command(bufs[slot],DMA_BUF_IOCTL_SYNC,&sync,"begin CPU read")) goto out;
             int bad=0;
-            if (take) {
+            if (take && !HW_ISP) {
                 const uint16_t *raw=maps[slot];unsigned max=0;
                 for (size_t j=0;j<bytes/2;j++) {if (raw[j]>1023) {bad=1;break;} if (raw[j]>max) max=raw[j];}
                 if (!max) bad=1;
             }
+            if (take && HW_ISP) {
+                const unsigned char *p=maps[slot];size_t changed=0;
+                for (size_t j=0;j<(size_t)sm->width*sm->height*3/2;j++) changed+=p[j]!=0xa5;
+                if (!changed) bad=1;
+            }
             if (color) bad|=process(maps[slot],sm,&isp,take?avi:NULL,take && saved+1==wanted);
-            if (take && path && saved+1==wanted) bad|=save_file(path,maps[slot],bytes);
+            if (take && path && saved+1==wanted)
+                bad|=save_file(path,maps[slot],HW_ISP?(size_t)sm->width*sm->height*3/2:bytes);
+            if (take && path && saved+1==wanted && !bad)
+                printf("Saved %s %ux%u to %s\n",HW_ISP?"NV12":"RAW10 LE16",sm->width,sm->height,path);
             if (opt.af && !af_done && received>=settle) {
                 if (!af_stage) {
                     if (focus_position(sensor,af_pos)) bad=1;
@@ -435,7 +463,7 @@ int main(int argc,char **argv)
         else if (!strcmp(argv[i],"--mode") && i+1<argc) mode_index=strtoul(argv[++i],NULL,0);
         else if (!strcmp(argv[i],"--hardware")) hardware=true;
         else if (!strcmp(argv[i],"--initialize")) initialize=true;
-        else if (!strcmp(argv[i],"--test-pattern")) { test_pattern=true; initialize=true; }
+        else if (!strcmp(argv[i],"--test-pattern")) { test_pattern=true;opt.bars=true;initialize=true; }
         else if (!strcmp(argv[i],"--plan")) plan=true;
         else if (!strcmp(argv[i],"--identify")) {}
         else if (!strcmp(argv[i],"--jpeg") && i+1<argc) {opt.jpeg=argv[++i];initialize=true;}
@@ -457,6 +485,12 @@ int main(int argc,char **argv)
         else { usage(argv[0]); return 2; }
     }
     for (size_t i=0;i<ARRAY_SIZE(models);i++) if (model_name && !strcmp(model_name,models[i].name)) m=&models[i];
+#ifdef F60_HARDWARE_ISP_PROBE
+    if (opt.input) {
+        fputs("Experimental hardware ISP executable does not accept offline RAW input\n",stderr);return 2;
+    }
+    puts("EXPERIMENTAL HARDWARE ISP: NV12, hardware BLC/CFA/CCE, software WB/tone/JPEG");
+#endif
     if (!m) { fputs("Choose --model ov13b10, sc520cs or gc02m3\n",stderr); return 2; }
     if (test_pattern && strcmp(m->name,"ov13b10")) { fputs("Test pattern is supported only for OV13B10\n",stderr); return 2; }
     if ((opt.af||opt.focus_set) && strcmp(m->name,"ov13b10")) {fputs("This sensor is fixed focus or has no ported actuator; AF refused\n",stderr);return 2;}

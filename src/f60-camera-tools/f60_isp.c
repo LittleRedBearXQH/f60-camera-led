@@ -19,6 +19,25 @@ static int phase(const char *p, unsigned c[4])
     }
     return count[0]==1 && count[1]==2 && count[2]==1 ? 0 : -1;
 }
+static void white_balance(struct f60_isp *s,const double sums[3])
+{
+    if (!s->initialized) for (int k=0;k<3;k++) s->gains[k]=1;
+    if (s->awb && sums[0]>0 && sums[1]>0 && sums[2]>0) {
+        for (int k=0;k<3;k++) {
+            double target=bound(sums[1]/sums[k],0.5,4.0);
+            s->gains[k]=s->initialized?0.85*s->gains[k]+0.15*target:target;
+        }
+    }
+    s->initialized=1;
+}
+static void make_lut(struct f60_isp *s,unsigned char lut[3][2047],unsigned white)
+{
+    for (int k=0;k<3;k++) for (int v=0;v<2047;v++) {
+        double z=bound(v*s->gains[k]/white,0,1);
+        z=z<=0.0031308?12.92*z:1.055*pow(z,1/2.4)-0.055;
+        lut[k][v]=(unsigned char)lround(z*255);
+    }
+}
 int f60_rgb(struct f60_isp *s, const uint16_t *raw, unsigned char *rgb)
 {
     unsigned c[4], w=s->width, h=s->height;
@@ -41,21 +60,10 @@ int f60_rgb(struct f60_isp *s, const uint16_t *raw, unsigned char *rgb)
         if (x>=8) focus+=fabs((double)raw[y*w+x]-raw[y*w+x-8]);
     }
     s->mean=total/samples; s->clipped=clipped/samples; s->focus=focus/samples;
-    if (!s->initialized) for (int k=0;k<3;k++) s->gains[k]=1;
-    if (s->awb && sums[0]>0 && sums[1]>0 && sums[2]>0) {
-        for (int k=0;k<3;k++) {
-            double target=bound(sums[1]/sums[k],0.5,4.0);
-            s->gains[k]=s->initialized?0.85*s->gains[k]+0.15*target:target;
-        }
-    }
-    s->initialized=1;
+    white_balance(s,sums);
     if (!rgb) return 0; /* Statistics only while waiting for an output frame. */
     unsigned char lut[3][2047];
-    for (int k=0;k<3;k++) for (int v=0;v<2047;v++) {
-        double z=bound(v*s->gains[k]/(1023-s->black),0,1);
-        z=z<=0.0031308?12.92*z:1.055*pow(z,1/2.4)-0.055;
-        lut[k][v]=(unsigned char)lround(z*255);
-    }
+    make_lut(s,lut,1023-s->black);
     for (unsigned y=0;y<h;y+=2) for (unsigned x=0;x<w;x+=2) {
         unsigned v[4]={raw[y*w+x],raw[y*w+x+1],raw[(y+1)*w+x],raw[(y+1)*w+x+1]};
         unsigned cell[3]={0};
@@ -66,6 +74,37 @@ int f60_rgb(struct f60_isp *s, const uint16_t *raw, unsigned char *rgb)
         cell[1]=(cell[1]+1)/2;
         size_t off=((size_t)(y/2)*(w/2)+x/2)*3;
         for (int k=0;k<3;k++) rgb[off+k]=lut[k][cell[k]];
+    }
+    return 0;
+}
+static void yuv_rgb(unsigned y,int u,int v,unsigned values[3])
+{
+    int p[3]={(int)(y*1024)+1436*v,(int)(y*1024)-352*u-731*v,(int)(y*1024)+1815*u};
+    for (int k=0;k<3;k++) {p[k]/=256;values[k]=p[k]<0?0:p[k]>1023?1023:p[k];}
+}
+int f60_nv12_rgb(struct f60_isp *s,const uint8_t *raw,unsigned char *rgb)
+{
+    unsigned w=s->width,h=s->height;
+    if (!w || !h || (w&1) || (h&1)) return -1;
+    const uint8_t *uv=raw+(size_t)w*h;
+    double sums[3]={0},total=0,clipped=0;size_t n=0;
+    for (unsigned y=0;y<h;y+=8) for (unsigned x=0;x<w;x+=8) {
+        unsigned cell[3];size_t p=(size_t)(y/2)*w+x;
+        yuv_rgb(raw[(size_t)y*w+x],(int)uv[p]-128,(int)uv[p+1]-128,cell);
+        total+=cell[1];n++;
+        if (cell[0]>=1000||cell[1]>=1000||cell[2]>=1000) clipped++;
+        if (cell[0]>12 && cell[1]>12 && cell[2]>12 && cell[0]<980 && cell[1]<980 && cell[2]<980)
+            for (int k=0;k<3;k++) sums[k]+=cell[k];
+    }
+    s->mean=total/n;s->clipped=clipped/n;
+    white_balance(s,sums);if (!rgb) return 0;
+    unsigned char lut[3][2047];make_lut(s,lut,1023);
+    for (unsigned y=0;y<h;y+=2) for (unsigned x=0;x<w;x+=2) {
+        size_t p=(size_t)y*w+x,q=(size_t)(y/2)*w+x;
+        unsigned luma=(raw[p]+raw[p+1]+raw[p+w]+raw[p+w+1]+2)/4,cell[3];
+        yuv_rgb(luma,(int)uv[q]-128,(int)uv[q+1]-128,cell);
+        size_t dest=((size_t)(y/2)*(w/2)+x/2)*3;
+        for (int k=0;k<3;k++) rgb[dest+k]=lut[k][cell[k]];
     }
     return 0;
 }
