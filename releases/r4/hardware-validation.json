@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-03",
+  "kernel": "6.18.54-changxing60-bringup4 #56",
+  "userspace_sha256": "886b41782fd1542ba71390af279182dc2ab9acc0d4193d993c99b7a244024aaf",
+  "kernel_modules": "unchanged hardware-verified r3 cohort",
+  "rear": {
+    "sensor": "OV13B10",
+    "bayer": "BGGR, stock configuration and generated color bars verified",
+    "jpeg": [960, 540],
+    "ae_readback": {"exposure_lines": 1580, "gain_base128": 1984},
+    "awb_final_rgb": [1.851, 1.0, 1.698],
+    "autofocus": {
+      "actuator": "GT9772",
+      "method": "single contrast search, 64-step coarse then 16-step fine; AE held during search",
+      "selected_positions_repeated": [336, 352],
+      "score_before": 0.038439,
+      "score_peak": 0.071687,
+      "optical_result": "mouse and cloth detail sharper after focus",
+      "pdaf": false
+    },
+    "video": {"codec": "MJPEG", "container": "AVI", "frames_decoded": 30, "duration_seconds": 6.002614, "target_fps": 5, "full_decode_exit_code": 0}
+  },
+  "front": {
+    "sensor": "GC02M3",
+    "bayer": "RGGB, stock module config plus published vendor enum",
+    "jpeg": [800, 600],
+    "ae_readback": {"exposure_lines": 1286, "gain_base128": 1092},
+    "ae_stable_mean_after_black": [142.54, 142.68],
+    "awb_final_rgb": [1.329, 1.0, 1.618],
+    "autofocus": "fixed focus; --af rejected with exit 2 before hardware access",
+    "video": {"codec": "MJPEG", "container": "AVI", "frames_decoded": 15, "duration_seconds": 3.032807, "measured_fps": 4.945913, "target_fps": 5, "full_decode_exit_code": 0}
+  },
+  "manual_exposure_test": {
+    "gain_base128": 128,
+    "exposure_lines": [128, 1024],
+    "readback_matches": true,
+    "mean_after_black": [0.54, 3.55],
+    "interpretation": "optical signal rises when shutter is increased; no software auto-level used"
+  },
+  "offline_tests": ["four Bayer phases", "reject invalid unpacked RAW", "JPEG encoding", "AVI indexing", "ffprobe frame counts", "ffmpeg complete video decode"],
+  "camera_buffer_debug_after_close": {"all_counts_zero": true, "total_bytes": 0},
+  "not_claimed": ["full hardware ISP", "calibrated CCM/LSC/denoise", "continuous autofocus", "hardware JPEG/H.264/H.265", "V4L2", "Home Assistant stream"],
+  "private_test_files": "preserved outside Git in validation/r4 and device /root/f60-camera-r4"
+}

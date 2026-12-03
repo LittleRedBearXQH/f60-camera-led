@@ -6,7 +6,8 @@
 - 前摄 GC02M3：1600×1200 RAW10，真实场景通过。
 - 闪光灯：三次 100 毫秒短闪，用户已目视确认闪烁。
 - 相机 DMA-BUF 引用泄漏、ISP 电源收尾已修复，测试后可正常卸载模块。
-- 没有配置开机加载；彩色 ISP、AE/AWB/AF、JPEG/视频、V4L2 和 HA 视频流尚未接入。
+- r4 已接入软件彩色处理、传感器 AE、软件 AWB、后摄 GT9772 对比度 AF、JPEG 和 MJPEG AVI。
+- 前摄固定焦，明确拒绝 AF。没有配置开机加载；硬件 ISP、硬件编码器、V4L2 和 HA 视频流仍在后续适配范围。
 
 ## 目录
 
@@ -20,6 +21,7 @@
 | `config/target.config` | 目标机完整内核配置 |
 | `docs/` | 分析与初版测试的历史说明 |
 | `releases/r3/` | 已实测相机包、对应源码归档、闪光灯模块、使用说明、校验和及验证记录 |
+| `releases/r4/` | 复用 r3 内核模块的彩色拍照/录像工具、验证记录与说明 |
 
 以 `src/` 作为后续源码修改入口。`scripts/port_camera.py` 和 `scripts/package_results.py` 是早期移植/离线候选打包记录，不要直接运行它们覆盖最终源码或发布包；当前修正版打包脚本在 `releases/r3/package_fix.py`。
 
@@ -30,6 +32,8 @@
 ## 使用与版本
 
 相机操作见 [修正版使用说明](releases/r3/README.md)，修复证据见 [修复与验证结果](releases/r3/修复与验证结果.md)。实体机上的手动使用目录为 `/root/f60-camera-r3/`。
+
+彩色拍照、AE/AWB、后摄 AF 和录像见 [r4 说明](releases/r4/README.md)。源码在 `src/f60-camera-tools/`，交叉构建入口为 `scripts/build-userspace-r4.sh`。
 
 闪光灯模块默认仅记录日志。实际短闪须明确指定 `allow_hw=1 pulse_ms=100`，触发 `f60:white:torch` 后约 100ms 自动关闭。电流配置码不是已校准的毫安值。
 

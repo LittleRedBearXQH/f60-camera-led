@@ -15,6 +15,10 @@
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 #include <unistd.h>
+#include <time.h>
+#include <sys/stat.h>
+#include <math.h>
+#include "f60_isp.h"
 #include <linux/dma-buf.h>
 #include <linux/dma-heap.h>
 #define __user
@@ -39,6 +43,32 @@ struct sensor_model {
 };
 #include "stock_sensor_tables.h"
 static volatile sig_atomic_t interrupted;
+struct options {
+    const char *jpeg,*video,*input,*bayer;
+    unsigned frames, fps, settle, exposure, gain, black, quality, focus;
+    bool ae,awb,af,focus_set;
+};
+static struct options opt={.frames=30,.fps=5,.black=64,.quality=90};
+static void usage(const char *name)
+{
+    printf("Usage: %s --model ov13b10|gc02m3 [--mode 1] [options]\n"
+        "  --plan                           no device access (default)\n"
+        "  --hardware --identify            read sensor identity\n"
+        "  --hardware --capture FILE        unpacked RAW10 in LE16\n"
+        "  --hardware --jpeg FILE           half-resolution color JPEG\n"
+        "  --hardware --video FILE          MJPEG AVI, no audio\n"
+        "  --frames N --fps N               video frames (1..1000), target fps (1..30)\n"
+        "  --ae --awb                       sensor exposure control, software gray-world WB\n"
+        "  --af | --focus 0..1023            rear GT9772 only; parks and powers off on exit\n"
+        "  --exposure LINES --gain N         manual controls, gain 128 = 1x\n"
+        "  --settle N --black N --quality N  warmup, black level (default 64), JPEG quality\n"
+        "  --bayer bggr|rggb|grbg|gbrg       override stock Bayer order\n"
+        "  --input RAW --jpeg FILE          offline conversion, no hardware\n"
+        "  --test-pattern                   OV13B10 generated bars, not optical image\n",
+        name);
+}
+static double monotime(void)
+{ struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return t.tv_sec+t.tv_nsec/1e9; }
 static void stop(int sig) { (void)sig; interrupted=1; }
 static int command(int fd,unsigned long op,void *arg,const char *name)
 {
@@ -99,11 +129,118 @@ static int write_table(int fd,const struct sensor_model *m,const struct sensor_m
     return 0;
 }
 
+/* Native units exposed to users: shutter lines and gain/128 (128 = 1x).
+ * Register order/scaling recovered from the original ARM64 sensor libraries.
+ * No VTS extension: AE stays within the selected stock frame period. */
+static int controls(int fd,const struct sensor_model *m,const struct sensor_mode *sm,
+                    unsigned *exposure,unsigned *gain,bool write)
+{
+    unsigned er,gr,base,margin;
+    if (!strcmp(m->name,"ov13b10")) { er=0x3501;gr=0x3508;base=2;margin=8; }
+    else if (!strcmp(m->name,"gc02m3")) { er=0x0202;gr=0x0204;base=8;margin=16; }
+    else {fputs("Exposure controls not ported for this sensor\n",stderr);return -1;}
+    unsigned values[2]={0},regs[2]={er,gr};
+    for (int k=0;k<2;k++) for (int i=0;i<2;i++) {
+        struct sensor_reg_bits_tag r={regs[k]+i,0,m->bits};
+        if (command(fd,SENSOR_IO_I2C_READ,&r,"read exposure/gain")) return -1;
+        values[k]=(values[k]<<8)|(r.reg_value&255);
+    }
+    if (!write) { *exposure=values[0];*gain=values[1]/base;return 0; }
+    if (*exposure<4) *exposure=4;
+    if (*exposure>sm->frame_lines-margin) *exposure=sm->frame_lines-margin;
+    unsigned maxgain=base==2?1984:2048;
+    if (*gain<128) *gain=128;
+    if (*gain>maxgain) *gain=maxgain;
+    /* OV13B10 group hold sequence matches stock gain table. */
+    if (base==2 && reg_write(fd,m,0x3208,0)) return -1;
+    int bad=0;
+    if (base==2) {
+        bad|=reg_write(fd,m,0x3502,*exposure&255);
+        bad|=reg_write(fd,m,0x3501,*exposure>>8);
+        bad|=reg_write(fd,m,0x3500,0);
+    } else {
+        bad|=reg_write(fd,m,er,*exposure>>8);
+        bad|=reg_write(fd,m,er+1,*exposure&255);
+    }
+    unsigned code=*gain*base;
+    bad|=reg_write(fd,m,gr,code>>8);bad|=reg_write(fd,m,gr+1,code&255);
+    if (base==2) {bad|=reg_write(fd,m,0x3208,0x10);bad|=reg_write(fd,m,0x3208,0xa0);}
+    return bad?-1:0;
+}
+static int save_file(const char *path,const void *data,size_t n)
+{
+    FILE *f=fopen(path,"wb");if (!f) {perror(path);return -1;}
+    int bad=fwrite(data,1,n,f)!=n;if (fclose(f)) bad=1;return bad?-1:0;
+}
+static int vcm_write(int fd,unsigned reg,unsigned value)
+{
+    uint8_t bytes[2]={reg,value};
+    struct sensor_i2c_tag t={.i2c_data=bytes,.i2c_count=2,.slave_addr=0x0c};
+    return command(fd,SENSOR_IO_GRC_I2C_WRITE,&t,"GT9772 write");
+}
+static int focus_position(int fd,unsigned pos)
+{
+    if (pos>1023) return -1;
+    if (vcm_write(fd,3,(pos>>8)&3) || vcm_write(fd,4,pos&255)) return -1;
+    return 0;
+}
+static int focus_open(int fd)
+{
+    /* Original libvcm_gt9772.so: entry voltage=3 (2.8V), work mode=2. */
+    if (u32(fd,SENSOR_IO_SET_CAMMOT,3,"GT9772 supply")) return -1;
+    usleep(5000);
+    return vcm_write(fd,0xed,0xab) || vcm_write(fd,6,0x84) ||
+           vcm_write(fd,7,1) || vcm_write(fd,8,0x55) ? -1 : 0;
+}
+static double focus_score(const uint16_t *raw,unsigned w,unsigned h)
+{
+    double edges=0,total=0;size_t n=0;
+    /* Central half of the scene; compare the same Bayer phase. */
+    for (unsigned y=h/4;y<3*h/4;y+=4) for (unsigned x=w/4;x+2<3*w/4;x+=4) {
+        double a=fmax(0,(double)raw[y*w+x]-opt.black);
+        double b=fmax(0,(double)raw[y*w+x+2]-opt.black);
+        edges+=(a-b)*(a-b);total+=a+b;n++;
+    }
+    double mean=total/(2*n);
+    return edges/n/fmax(1,mean*mean);
+}
+static const char *bayer_order(const struct sensor_model *m)
+{
+    /* Stock module_cfg.image_pattern: rear=2(B), front=1(R).
+     * Enum verified against the published vendor header, rear also with bars. */
+    return opt.bayer?opt.bayer:!strcmp(m->name,"ov13b10")?"bggr":"rggb";
+}
+static int process(const uint16_t *raw,const struct sensor_mode *sm,
+                   struct f60_isp *isp,struct f60_avi *avi,bool last)
+{
+    size_t size=(size_t)(sm->width/2)*(sm->height/2)*3;
+    bool render=avi || (last && opt.jpeg);
+    unsigned char *rgb=render?malloc(size):NULL,*jpg=NULL;unsigned long n=0;int ret=-1;
+    if ((render && !rgb) || f60_rgb(isp,raw,rgb)) goto out;
+    if (avi || (last && opt.jpeg)) {
+        if (f60_jpeg(rgb,sm->width/2,sm->height/2,opt.quality,&jpg,&n)) goto out;
+        if (avi && f60_avi_frame(avi,jpg,n)) goto out;
+        if (last && opt.jpeg && save_file(opt.jpeg,jpg,n)) goto out;
+    }
+    ret=0;
+out:free(rgb);free(jpg);return ret;
+}
+
 static int capture(int sensor,const struct sensor_model *m,const struct sensor_mode *sm,const char *path)
 {
     int image=-1,heap=-1,bufs[4]={-1,-1,-1,-1},result=-1;
     void *maps[3]={MAP_FAILED,MAP_FAILED,MAP_FAILED};
     bool resources=false,csi_open=false,streaming=false;
+    struct f60_avi *avi=NULL;
+    struct f60_isp isp={.width=sm->width,.height=sm->height,.black=opt.black,
+        .bayer=bayer_order(m),.awb=opt.awb};
+    bool color=opt.jpeg||opt.video||opt.ae||opt.af;
+    unsigned exposure=0,gain=0,received=0,saved=0;
+    unsigned wanted=opt.video?opt.frames:1,settle=opt.settle?opt.settle:opt.ae?24:2;
+    double first=0,last=0,next=0,start=monotime();
+    unsigned af_pos=64,af_best=64,af_wait=0,af_count=0,af_stage=0,af_end=960;
+    double af_sum=0,af_score=-1;
+    bool af_done=!opt.af;
     const size_t bytes=(size_t)sm->width*sm->height*2;
     uint32_t key=CAM_IOCTL_PRIVATE_KEY,mode=DCAM_CAPTURE_MODE_MULTIPLE,off=0;
     struct sprd_img_res res={.width=sm->width,.height=sm->height,.sensor_id=m->slot};
@@ -158,16 +295,26 @@ static int capture(int sensor,const struct sensor_model *m,const struct sensor_m
         if (command(image,SPRD_IMG_IO_SET_FRAME_ADDR,&output,"queue frame")) goto out;
     }
     output.is_reserved_buf=0;
+    if (opt.ae || opt.exposure || opt.gain) {
+        if (controls(sensor,m,sm,&exposure,&gain,false)) goto out;
+        if (opt.exposure) exposure=opt.exposure;
+        if (opt.gain) gain=opt.gain;
+        if (controls(sensor,m,sm,&exposure,&gain,true)) goto out;
+    }
+    if (opt.video) {
+        avi=f60_avi_open(opt.video,sm->width/2,sm->height/2,opt.fps);
+        if (!avi) {perror(opt.video);goto out;}
+    }
     if (command(sensor,SENSOR_IO_IF_CFG,&csi,"open CSI")) goto out;
     csi_open=true;
     if (command(image,SPRD_IMG_IO_STREAM_ON,&mode,"start DCAM")) goto out;
     streaming=true;
     if (sequence(sensor,m,m->stream_on,m->nstream_on,false)) goto out;
-    for (unsigned frame=0;frame<3 && !interrupted;) {
+    while (saved<wanted && !interrupted) {
         struct sprd_img_read_op event={.cmd=SPRD_IMG_GET_FRM_BUFFER};
         ssize_t n=read(image,&event,sizeof(event));
         if (n!=sizeof(event) || event.evt!=IMG_TX_DONE) { fputs("No valid frame received\n",stderr); goto out; }
-        if (event.parm.frame.irq_type==CAMERA_IRQ_IMG || event.parm.frame.frame_id<3)
+        if (event.parm.frame.irq_type==CAMERA_IRQ_IMG && received<3)
           printf("event irq=%u property=%u channel=%u fd=%u size=%ux%u frame=%u\n",
             event.parm.frame.irq_type,event.parm.frame.irq_property,event.parm.frame.channel_id,
             event.parm.frame.mfd,event.parm.frame.length,event.parm.frame.height,event.parm.frame.frame_id);
@@ -176,29 +323,91 @@ static int capture(int sensor,const struct sensor_model *m,const struct sensor_m
         int slot=0;
         while (slot<3 && (uint32_t)bufs[slot]!=event.parm.frame.mfd) slot++;
         if (slot==3) { fputs("Unknown DMA buffer\n",stderr); goto out; }
-        if (frame==2) {
+        double now=monotime();
+        bool take=received>=settle && af_done && now>=next;
+        if (color || take) {
             struct dma_buf_sync sync={.flags=DMA_BUF_SYNC_START|DMA_BUF_SYNC_READ};
             if (command(bufs[slot],DMA_BUF_IOCTL_SYNC,&sync,"begin CPU read")) goto out;
-            size_t nonzero=0,changed=0;
-            const unsigned char *pixels=maps[slot];
-            for (size_t j=0;j<bytes;j++) { nonzero+=pixels[j]!=0; changed+=pixels[j]!=0xa5; }
-            printf("DMA validation: nonzero=%zu changed_from_sentinel=%zu total=%zu\n",nonzero,changed,bytes);
-            FILE *file=fopen(path,"wb");
-            if (!file) { perror(path); sync.flags=DMA_BUF_SYNC_END|DMA_BUF_SYNC_READ; ioctl(bufs[slot],DMA_BUF_IOCTL_SYNC,&sync); goto out; }
-            bool saved=fwrite(maps[slot],1,bytes,file)==bytes;
-            if (fclose(file)) saved=false;
+            int bad=0;
+            if (take) {
+                const uint16_t *raw=maps[slot];unsigned max=0;
+                for (size_t j=0;j<bytes/2;j++) {if (raw[j]>1023) {bad=1;break;} if (raw[j]>max) max=raw[j];}
+                if (!max) bad=1;
+            }
+            if (color) bad|=process(maps[slot],sm,&isp,take?avi:NULL,take && saved+1==wanted);
+            if (take && path && saved+1==wanted) bad|=save_file(path,maps[slot],bytes);
+            if (opt.af && !af_done && received>=settle) {
+                if (!af_stage) {
+                    if (focus_position(sensor,af_pos)) bad=1;
+                    af_stage=1;af_wait=3;
+                } else if (af_wait) af_wait--;
+                else if (af_stage==3) {af_done=true;puts("AF settled");}
+                else {
+                    af_sum+=focus_score(maps[slot],sm->width,sm->height);af_count++;
+                    if (af_count==3) {
+                        double score=af_sum/af_count;
+                        printf("AF position=%u score=%.6f\n",af_pos,score);
+                        if (score>af_score) {af_score=score;af_best=af_pos;}
+                        af_sum=0;af_count=0;
+                        unsigned step=af_stage==1?64:16;
+                        if (af_pos+step<=af_end) af_pos+=step;
+                        else if (af_stage==1) {
+                            unsigned center=af_best;
+                            af_pos=center>64?center-64:0;
+                            af_end=center+64<1023?center+64:1023;
+                            af_score=-1;af_stage=2;
+                        } else {
+                            af_pos=af_best;af_stage=3;
+                            printf("AF selected=%u score=%.6f (contrast search; no PDAF)\n",af_best,af_score);
+                        }
+                        if (focus_position(sensor,af_pos)) bad=1;
+                        af_wait=3;
+                    }
+                }
+            }
             sync.flags=DMA_BUF_SYNC_END|DMA_BUF_SYNC_READ;
             if (command(bufs[slot],DMA_BUF_IOCTL_SYNC,&sync,"end CPU read")) goto out;
-            if (!saved) { fputs("Failed writing complete frame\n",stderr); goto out; }
-            printf("Saved %zu bytes: %ux%u allocation, RAW layout needs validation (%s)\n",bytes,sm->width,sm->height,path);
-            result=nonzero && changed ? 0 : -1;
-            if (result) fputs("Frame is blank or DMA sentinel was not overwritten\n",stderr);
-        } else {
+            if (bad) {fputs("Frame processing/write failed\n",stderr);goto out;}
+            if (opt.ae && received%3==2 && (!opt.af || received<settle)) {
+                double ratio=180.0/fmax(1.0,isp.mean);
+                /* Smooth highlight constraint avoids the old threshold oscillation. */
+                ratio=fmin(ratio,pow(0.02/fmax(0.0001,isp.clipped),0.25));
+                ratio=fmin(1.5,fmax(0.67,ratio));
+                unsigned maxexp=sm->frame_lines-(!strcmp(m->name,"ov13b10")?8:16);
+                if (fabs(ratio-1)>0.08) {
+                    double product=(double)exposure*gain*ratio;
+                    unsigned e=(unsigned)fmin(maxexp,fmax(4,product/128));
+                    unsigned g=(unsigned)fmax(128,product/e);
+                    unsigned limit=!strcmp(m->name,"ov13b10")?1984:2048;
+                    if (g>limit) g=limit;
+                    if (e!=exposure || g!=gain) {
+                        if (controls(sensor,m,sm,&e,&g,true)) goto out;
+                        exposure=e;gain=g;
+                    }
+                }
+                printf("AE frame=%u mean=%.2f clip=%.4f exposure=%u gain=%u/128 AWB=%.3f,%.3f,%.3f\n",
+                    received,isp.mean,isp.clipped,exposure,gain,isp.gains[0],isp.gains[1],isp.gains[2]);
+            }
+            if (take) {
+                if (!saved) {first=now;next=now;}
+                last=now;saved++;
+                next=fmax(next+1.0/opt.fps,now);
+            }
+        }
+        received++;
+        if (saved<wanted) {
             output.fd_array[0]=bufs[slot];
             if (command(image,SPRD_IMG_IO_SET_FRAME_ADDR,&output,"requeue frame")) goto out;
         }
-        frame++;
     }
+    if (saved==wanted) result=0;
+    if (opt.ae || opt.exposure || opt.gain) {
+        unsigned actual_e=0,actual_g=0;
+        if (controls(sensor,m,sm,&actual_e,&actual_g,false)) result=-1;
+        else printf("Control readback: exposure=%u gain=%u/128\n",actual_e,actual_g);
+    }
+    printf("Capture received=%u saved=%u elapsed=%.3fs bayer=%s output=%ux%u mean=%.2f AWB=%.3f,%.3f,%.3f\n",
+        received,saved,monotime()-start,isp.bayer,sm->width/2,sm->height/2,isp.mean,isp.gains[0],isp.gains[1],isp.gains[2]);
 out:
     sequence(sensor,m,m->stream_off,m->nstream_off,true);
     if (streaming) command(image,SPRD_IMG_IO_STREAM_OFF,&off,"stop capture");
@@ -208,6 +417,7 @@ out:
     for (int i=0;i<3;i++) if (maps[i]!=MAP_FAILED) munmap(maps[i],bytes);
     for (int i=0;i<4;i++) if (bufs[i]>=0) close(bufs[i]);
     if (heap>=0) close(heap);
+    if (f60_avi_close(avi,saved>1?(saved-1)/(last-first):opt.fps)) result=-1;
     return result;
 }
 
@@ -215,32 +425,71 @@ int main(int argc,char **argv)
 {
     const struct sensor_model *m=NULL;
     const char *model_name=NULL,*path=NULL;
-    bool hardware=false,initialize=false,plan=false,configured=false;
+    bool hardware=false,initialize=false,plan=false,configured=false,focus_power=false;
     bool test_pattern=false,pattern_changed=false;
     uint16_t pattern_saved=0;
     unsigned mode_index=1;
     for (int i=1;i<argc;i++) {
-        if (!strcmp(argv[i],"--model") && i+1<argc) model_name=argv[++i];
+        if (!strcmp(argv[i],"--help")) {usage(argv[0]);return 0;}
+        else if (!strcmp(argv[i],"--model") && i+1<argc) model_name=argv[++i];
         else if (!strcmp(argv[i],"--mode") && i+1<argc) mode_index=strtoul(argv[++i],NULL,0);
         else if (!strcmp(argv[i],"--hardware")) hardware=true;
         else if (!strcmp(argv[i],"--initialize")) initialize=true;
         else if (!strcmp(argv[i],"--test-pattern")) { test_pattern=true; initialize=true; }
         else if (!strcmp(argv[i],"--plan")) plan=true;
         else if (!strcmp(argv[i],"--identify")) {}
+        else if (!strcmp(argv[i],"--jpeg") && i+1<argc) {opt.jpeg=argv[++i];initialize=true;}
+        else if (!strcmp(argv[i],"--video") && i+1<argc) {opt.video=argv[++i];initialize=true;}
+        else if (!strcmp(argv[i],"--input") && i+1<argc) opt.input=argv[++i];
+        else if (!strcmp(argv[i],"--bayer") && i+1<argc) opt.bayer=argv[++i];
+        else if (!strcmp(argv[i],"--frames") && i+1<argc) opt.frames=strtoul(argv[++i],NULL,0);
+        else if (!strcmp(argv[i],"--fps") && i+1<argc) opt.fps=strtoul(argv[++i],NULL,0);
+        else if (!strcmp(argv[i],"--settle") && i+1<argc) opt.settle=strtoul(argv[++i],NULL,0);
+        else if (!strcmp(argv[i],"--black") && i+1<argc) opt.black=strtoul(argv[++i],NULL,0);
+        else if (!strcmp(argv[i],"--quality") && i+1<argc) opt.quality=strtoul(argv[++i],NULL,0);
+        else if (!strcmp(argv[i],"--exposure") && i+1<argc) {opt.exposure=strtoul(argv[++i],NULL,0);initialize=true;}
+        else if (!strcmp(argv[i],"--gain") && i+1<argc) {opt.gain=strtoul(argv[++i],NULL,0);initialize=true;}
+        else if (!strcmp(argv[i],"--ae")) {opt.ae=true;initialize=true;}
+        else if (!strcmp(argv[i],"--awb")) opt.awb=true;
+        else if (!strcmp(argv[i],"--af")) {opt.af=true;initialize=true;}
+        else if (!strcmp(argv[i],"--focus") && i+1<argc) {opt.focus=strtoul(argv[++i],NULL,0);opt.focus_set=true;initialize=true;}
         else if (!strcmp(argv[i],"--capture") && i+1<argc) { path=argv[++i]; initialize=true; }
-        else { fprintf(stderr,"Usage: %s --model ov13b10|sc520cs|gc02m3 [--mode 1] [--plan | --hardware --identify | --hardware --initialize | --hardware --capture FILE]\n",argv[0]); return 2; }
+        else { usage(argv[0]); return 2; }
     }
     for (size_t i=0;i<ARRAY_SIZE(models);i++) if (model_name && !strcmp(model_name,models[i].name)) m=&models[i];
     if (!m) { fputs("Choose --model ov13b10, sc520cs or gc02m3\n",stderr); return 2; }
     if (test_pattern && strcmp(m->name,"ov13b10")) { fputs("Test pattern is supported only for OV13B10\n",stderr); return 2; }
+    if ((opt.af||opt.focus_set) && strcmp(m->name,"ov13b10")) {fputs("This sensor is fixed focus or has no ported actuator; AF refused\n",stderr);return 2;}
+    if (opt.focus>1023 || (opt.af && !(opt.jpeg||opt.video||path))) {fputs("AF needs an output; focus range 0..1023\n",stderr);return 2;}
     const struct sensor_mode *sm=NULL;
     for (size_t i=0;i<m->nmodes;i++) if (m->modes[i].index==mode_index) sm=&m->modes[i];
     if (!sm || !sm->width || !sm->height) { fputs("Unsupported mode\n",stderr); return 2; }
+    const char *outputs[3]={path,opt.jpeg,opt.video};
+    for (int i=0;i<3;i++) if (outputs[i]) {
+        if (opt.input && !strcmp(outputs[i],opt.input)) {fputs("Input/output paths must differ\n",stderr);return 2;}
+        for (int j=0;j<i;j++) if (outputs[j] && !strcmp(outputs[i],outputs[j])) {fputs("Output paths must differ\n",stderr);return 2;}
+    }
+    if (!opt.frames || opt.frames>1000 || !opt.fps || opt.fps>30 || opt.settle>300 || opt.black>=1023 ||
+        !opt.quality || opt.quality>100 || (opt.bayer && strcmp(opt.bayer,"bggr") && strcmp(opt.bayer,"rggb") && strcmp(opt.bayer,"grbg") && strcmp(opt.bayer,"gbrg"))) {
+        fputs("Invalid processing parameters\n",stderr);return 2;
+    }
+    umask(0077);
+    if (opt.input) {
+        if (hardware || opt.video || opt.ae || opt.af || opt.focus_set || !opt.jpeg) {fputs("Offline input requires --jpeg, without hardware controls/video\n",stderr);return 2;}
+        size_t bytes=(size_t)sm->width*sm->height*2;uint16_t *raw=malloc(bytes);
+        FILE *f=fopen(opt.input,"rb");
+        if (!raw || !f) {perror(opt.input);free(raw);if (f) fclose(f);return 1;}
+        int bad=fread(raw,1,bytes,f)!=bytes || fgetc(f)!=EOF;fclose(f);
+        struct f60_isp isp={.width=sm->width,.height=sm->height,.black=opt.black,.bayer=bayer_order(m),.awb=opt.awb};
+        if (!bad) bad=process(raw,sm,&isp,NULL,true);
+        printf("Offline mean=%.3f AWB=%.3f,%.3f,%.3f bayer=%s\n",isp.mean,isp.gains[0],isp.gains[1],isp.gains[2],isp.bayer);
+        free(raw);return bad?1:0;
+    }
     printf("%s slot=%u I2C=%#x phy=%u lanes=%u %ux%u %uMbps/lane\n",m->name,m->slot,m->address,m->phy,m->lanes,sm->width,sm->height,sm->bps);
     if (!hardware || plan) { puts("Plan only: no devices opened, no hardware writes"); return 0; }
     struct sigaction sa={.sa_handler=stop}; sigemptyset(&sa.sa_mask);
     sigaction(SIGALRM,&sa,NULL);sigaction(SIGINT,&sa,NULL);sigaction(SIGTERM,&sa,NULL);
-    alarm(20);
+    alarm(40+(opt.af?90:0)+(opt.video?(opt.frames/opt.fps+1)*3:0));
     int fd=open("/dev/sprd_sensor",O_RDWR|O_CLOEXEC),ret=1;
     if (fd<0) { perror("open sensor"); return 1; }
     uint32_t key=SENSOR_IOC_PRIVATE_KEY,id=m->slot; uint16_t address=m->address;
@@ -263,9 +512,19 @@ int main(int argc,char **argv)
         if (reg_write(fd,m,0x5080,(pattern_saved&0xf3)|0x80)) goto power_off;
         puts("OV13B10 sensor-generated color bars enabled (not an optical scene)");
     }
-    ret=path ? (capture(fd,m,sm,path) ? 1 : 0) : 0;
+    if (opt.af || opt.focus_set) {
+        focus_power=true;
+        if (focus_open(fd) || focus_position(fd,opt.focus_set?opt.focus:64)) goto power_off;
+        usleep(20000);
+    }
+    ret=(path || opt.jpeg || opt.video) ? (capture(fd,m,sm,path) ? 1 : 0) : 0;
 power_off:
     if (configured && sequence(fd,m,m->stream_off,m->nstream_off,true)) ret=1;
+    if (focus_power) {
+        if (focus_position(fd,64)) ret=1;
+        usleep(20000);
+        if (u32(fd,SENSOR_IO_SET_CAMMOT,14,"GT9772 supply off")) ret=1;
+    }
     if (pattern_changed && reg_write(fd,m,0x5080,pattern_saved)) ret=1;
     if (sequence(fd,m,m->off,m->noff,true)) ret=1;
 close_fd:

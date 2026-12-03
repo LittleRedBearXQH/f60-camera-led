@@ -1,0 +1,139 @@
+{
+  "ov13b10p720s20179": {
+    "sha256": "3a065f05b6f9e383e59e23a81edad3c923ab5569fa11c50d9eaf5868ca40f835",
+    "default_control_tables": {
+      "exposure": [
+        [
+          13570,
+          64
+        ],
+        [
+          13569,
+          0
+        ],
+        [
+          13568,
+          0
+        ]
+      ],
+      "gain": [
+        [
+          12808,
+          0
+        ],
+        [
+          13576,
+          4
+        ],
+        [
+          13577,
+          0
+        ],
+        [
+          12808,
+          16
+        ],
+        [
+          12808,
+          160
+        ]
+      ],
+      "frame_length": [
+        [
+          14350,
+          14
+        ],
+        [
+          14351,
+          224
+        ]
+      ]
+    }
+  },
+  "gc02m3p720s20117": {
+    "sha256": "a73b5e75c6cdc9ce9f428d57dc71fca2a2a20b0b55ba706869b71e1b85254722",
+    "default_control_tables": {
+      "exposure": [
+        [
+          514,
+          8
+        ],
+        [
+          515,
+          250
+        ]
+      ],
+      "gain": [
+        [
+          516,
+          4
+        ],
+        [
+          517,
+          0
+        ]
+      ],
+      "frame_length": [
+        [
+          832,
+          9
+        ],
+        [
+          833,
+          222
+        ]
+      ]
+    }
+  },
+  "gt9772": {
+    "sha256": "c2890c056370223d5b82f83fa33abc0ee4a241f956f0c87a813606690ffcc014",
+    "entry_voltage_code": 3,
+    "entry_work_mode": 2,
+    "i2c_7bit": 12,
+    "initialization": [
+      [
+        237,
+        171
+      ],
+      [
+        6,
+        132
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        8,
+        85
+      ]
+    ],
+    "position": {
+      "range": [
+        0,
+        1023
+      ],
+      "registers": [
+        3,
+        4
+      ],
+      "high_mask": 3
+    },
+    "method": "Read entry and inspect ARM64 create/delete/set_pos disassembly; not a guessed compatible driver"
+  },
+  "bayer_enum_reference": {
+    "repo": "https://github.com/MotorolaMobilityLLC/vendor-sprd-modules-libcamera",
+    "commit": "513c346739bbaae5f7d73ccbcdffd9a851d18bd0",
+    "file": "sensor/inc/sensor_drv_u.h",
+    "enums": {
+      "GR": 0,
+      "R": 1,
+      "B": 2,
+      "GB": 3
+    },
+    "stock_module_pattern": {
+      "ov13b10": 2,
+      "gc02m3": 1
+    }
+  }
+}

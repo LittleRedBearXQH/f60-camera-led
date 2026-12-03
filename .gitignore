@@ -21,3 +21,6 @@ build/
 
 # Keep the exact hardware-tested release binary
 !releases/r3/*.ko
+
+# Private scenes, test binaries and local measurements remain available locally.
+/validation/
