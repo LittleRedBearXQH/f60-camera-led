@@ -1,0 +1,156 @@
+{
+  "success_paths": 44,
+  "fixed_configuration_codes_confirmed": true,
+  "injected_failures": [
+    {
+      "function": "sprd_flash_ump9620_probe",
+      "injected_operation": 1,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_probe",
+      "injected_operation": 2,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_probe",
+      "injected_operation": 3,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_probe",
+      "injected_operation": 4,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_probe",
+      "injected_operation": 5,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_probe",
+      "injected_operation": 6,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_probe",
+      "injected_operation": 7,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_probe",
+      "injected_operation": 8,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_probe",
+      "injected_operation": 9,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_probe",
+      "injected_operation": 10,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_probe",
+      "injected_operation": 11,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_probe",
+      "injected_operation": 12,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_probe",
+      "injected_operation": 13,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_probe",
+      "injected_operation": 14,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_probe",
+      "injected_operation": 15,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_probe",
+      "injected_operation": 16,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_cfg_value_torch",
+      "injected_operation": 1,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_cfg_value_torch",
+      "injected_operation": 2,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_open_torch",
+      "injected_operation": 1,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_open_torch",
+      "injected_operation": 2,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_open_torch",
+      "injected_operation": 3,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_open_torch",
+      "injected_operation": 4,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_open_torch",
+      "injected_operation": 5,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_open_torch",
+      "injected_operation": 6,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_open_torch",
+      "injected_operation": 7,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_close_torch",
+      "injected_operation": 1,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_close_torch",
+      "injected_operation": 2,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_close_torch",
+      "injected_operation": 3,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_close_torch",
+      "injected_operation": 4,
+      "stock_return": 0
+    },
+    {
+      "function": "sprd_flash_ump9620_close_torch",
+      "injected_operation": 5,
+      "stock_return": 0
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+# Generated build files and caches
+__pycache__/
+*.pyc
+*.o
+*.ko
+*.cmd
+*.mod
+*.mod.c
+Module.symvers
+modules.order
+build/
+.cache/
+.tmp_versions/
+
+# Test captures and machine-specific debug data stay outside Git
+*.raw
+*.pgm
+*.png
+*.btf
+*.log
+
+# Keep the exact hardware-tested release binary
+!releases/r3/*.ko

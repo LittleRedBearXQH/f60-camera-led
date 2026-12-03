@@ -1,0 +1,18 @@
+services:
+  f60-camera-led-dev:
+    image: f60-camera-led-dev:20261203
+    container_name: f60-camera-led-dev
+    command: [sleep, infinity]
+    restart: "no"
+    working_dir: /work
+    cpus: 3
+    mem_limit: 2500m
+    memswap_limit: 3500m
+    environment:
+      http_proxy: http://192.168.14.242:7897
+      https_proxy: http://192.168.14.242:7897
+      HTTP_PROXY: http://192.168.14.242:7897
+      HTTPS_PROXY: http://192.168.14.242:7897
+      no_proxy: localhost,127.0.0.1,192.168.14.0/24
+    volumes:
+      - ./:/work

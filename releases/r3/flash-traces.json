@@ -1,0 +1,1494 @@
+[
+  {
+    "function": "sprd_flash_ump9620_probe",
+    "ledmask": 0,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "property": "torch-led-idx",
+        "mock_value": 0
+      },
+      {
+        "property": "flash-idx",
+        "mock_value": 0
+      },
+      {
+        "pc": "0x248",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x800",
+        "value": "0x800"
+      },
+      {
+        "pc": "0x268",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2008",
+        "mask": "0x200",
+        "value": "0x200"
+      },
+      {
+        "pc": "0x28c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2010",
+        "mask": "0x80",
+        "value": "0x80"
+      },
+      {
+        "pc": "0x2b0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x1000",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x2c4",
+        "op": "regmap_write",
+        "reg": "0x18c",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x2d4",
+        "op": "regmap_write",
+        "reg": "0x190",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x2f4",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x3",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x318",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x3",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x32c",
+        "op": "regmap_write",
+        "reg": "0x19c",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x33c",
+        "op": "regmap_write",
+        "reg": "0x1a0",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x35c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x30",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x380",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x30",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x394",
+        "op": "regmap_write",
+        "reg": "0x1ac",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x3a4",
+        "op": "regmap_write",
+        "reg": "0x1b0",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x3c4",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x300",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x3e8",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x300",
+        "value": "0x0"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_probe",
+    "ledmask": 1,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "property": "torch-led-idx",
+        "mock_value": 1
+      },
+      {
+        "property": "flash-idx",
+        "mock_value": 0
+      },
+      {
+        "pc": "0x248",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x800",
+        "value": "0x800"
+      },
+      {
+        "pc": "0x268",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2008",
+        "mask": "0x200",
+        "value": "0x200"
+      },
+      {
+        "pc": "0x28c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2010",
+        "mask": "0x80",
+        "value": "0x80"
+      },
+      {
+        "pc": "0x2b0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x1000",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x2c4",
+        "op": "regmap_write",
+        "reg": "0x18c",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x2d4",
+        "op": "regmap_write",
+        "reg": "0x190",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x2f4",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x3",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x318",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x3",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x32c",
+        "op": "regmap_write",
+        "reg": "0x19c",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x33c",
+        "op": "regmap_write",
+        "reg": "0x1a0",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x35c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x30",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x380",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x30",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x394",
+        "op": "regmap_write",
+        "reg": "0x1ac",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x3a4",
+        "op": "regmap_write",
+        "reg": "0x1b0",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x3c4",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x300",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x3e8",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x300",
+        "value": "0x0"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_open_torch",
+    "ledmask": 0,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0x66c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x188",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0x690",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x3",
+        "value": "0x3"
+      },
+      {
+        "pc": "0x6b4",
+        "op": "regmap_update_bits_base",
+        "reg": "0x198",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0x6d8",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x30",
+        "value": "0x30"
+      },
+      {
+        "pc": "0x6fc",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1a8",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0x720",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x300",
+        "value": "0x300"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_open_torch",
+    "ledmask": 1,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0x64c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x800",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x66c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x188",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0x690",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x3",
+        "value": "0x3"
+      },
+      {
+        "pc": "0x6b4",
+        "op": "regmap_update_bits_base",
+        "reg": "0x198",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0x6d8",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x30",
+        "value": "0x30"
+      },
+      {
+        "pc": "0x6fc",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1a8",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0x720",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x300",
+        "value": "0x300"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_close_torch",
+    "ledmask": 0,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0x8f4",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x3",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x918",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x30",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x93c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x300",
+        "value": "0x0"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_close_torch",
+    "ledmask": 1,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0x8b4",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x800",
+        "value": "0x800"
+      },
+      {
+        "pc": "0x8d4",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x400",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x8f4",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x3",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x918",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x30",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x93c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x300",
+        "value": "0x0"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_open_preflash",
+    "ledmask": 0,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0xa54",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x800",
+        "value": "0x0"
+      },
+      {
+        "pc": "0xa98",
+        "op": "regmap_update_bits_base",
+        "reg": "0x188",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0xabc",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x3",
+        "value": "0x3"
+      },
+      {
+        "pc": "0xae0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x198",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0xb04",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x30",
+        "value": "0x30"
+      },
+      {
+        "pc": "0xb28",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1a8",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0xb4c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x300",
+        "value": "0x300"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_open_preflash",
+    "ledmask": 1,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0xa54",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x800",
+        "value": "0x0"
+      },
+      {
+        "pc": "0xa98",
+        "op": "regmap_update_bits_base",
+        "reg": "0x188",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0xabc",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x3",
+        "value": "0x3"
+      },
+      {
+        "pc": "0xae0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x198",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0xb04",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x30",
+        "value": "0x30"
+      },
+      {
+        "pc": "0xb28",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1a8",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0xb4c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x300",
+        "value": "0x300"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_close_preflash",
+    "ledmask": 0,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0xce4",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x800",
+        "value": "0x800"
+      },
+      {
+        "pc": "0xd04",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x400",
+        "value": "0x0"
+      },
+      {
+        "pc": "0xd24",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x3",
+        "value": "0x0"
+      },
+      {
+        "pc": "0xd48",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x30",
+        "value": "0x0"
+      },
+      {
+        "pc": "0xd6c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x300",
+        "value": "0x0"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_close_preflash",
+    "ledmask": 1,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0xce4",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x800",
+        "value": "0x800"
+      },
+      {
+        "pc": "0xd04",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x400",
+        "value": "0x0"
+      },
+      {
+        "pc": "0xd24",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x3",
+        "value": "0x0"
+      },
+      {
+        "pc": "0xd48",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x30",
+        "value": "0x0"
+      },
+      {
+        "pc": "0xd6c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x300",
+        "value": "0x0"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_open_highlight",
+    "ledmask": 0,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0xe84",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x800",
+        "value": "0x0"
+      },
+      {
+        "pc": "0xec8",
+        "op": "regmap_update_bits_base",
+        "reg": "0x188",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0xeec",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x3",
+        "value": "0x3"
+      },
+      {
+        "pc": "0xf10",
+        "op": "regmap_update_bits_base",
+        "reg": "0x198",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0xf34",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x30",
+        "value": "0x30"
+      },
+      {
+        "pc": "0xf58",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1a8",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0xf7c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x300",
+        "value": "0x300"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_open_highlight",
+    "ledmask": 1,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0xe84",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x800",
+        "value": "0x0"
+      },
+      {
+        "pc": "0xec8",
+        "op": "regmap_update_bits_base",
+        "reg": "0x188",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0xeec",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x3",
+        "value": "0x3"
+      },
+      {
+        "pc": "0xf10",
+        "op": "regmap_update_bits_base",
+        "reg": "0x198",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0xf34",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x30",
+        "value": "0x30"
+      },
+      {
+        "pc": "0xf58",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1a8",
+        "mask": "0xffff",
+        "value": "0xffff"
+      },
+      {
+        "pc": "0xf7c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x300",
+        "value": "0x300"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_close_highlight",
+    "ledmask": 0,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0x1114",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x800",
+        "value": "0x800"
+      },
+      {
+        "pc": "0x1134",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x400",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x1154",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x3",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x1178",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x30",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x119c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x300",
+        "value": "0x0"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_close_highlight",
+    "ledmask": 1,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0x1114",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x800",
+        "value": "0x800"
+      },
+      {
+        "pc": "0x1134",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0x400",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x1154",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x3",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x1178",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x30",
+        "value": "0x0"
+      },
+      {
+        "pc": "0x119c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x180",
+        "mask": "0x300",
+        "value": "0x0"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_torch",
+    "ledmask": 0,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0x12d0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_torch",
+    "ledmask": 0,
+    "index": 1,
+    "element": 1,
+    "trace": [
+      {
+        "pc": "0x12d0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_torch",
+    "ledmask": 0,
+    "index": 1,
+    "element": 15,
+    "trace": [
+      {
+        "pc": "0x12d0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_torch",
+    "ledmask": 0,
+    "index": 1,
+    "element": 31,
+    "trace": [
+      {
+        "pc": "0x12d0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_torch",
+    "ledmask": 0,
+    "index": 1,
+    "element": 65535,
+    "trace": [
+      {
+        "pc": "0x12d0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_torch",
+    "ledmask": 1,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0x12b0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x12d0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_torch",
+    "ledmask": 1,
+    "index": 1,
+    "element": 1,
+    "trace": [
+      {
+        "pc": "0x12b0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x12d0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_torch",
+    "ledmask": 1,
+    "index": 1,
+    "element": 15,
+    "trace": [
+      {
+        "pc": "0x12b0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x12d0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_torch",
+    "ledmask": 1,
+    "index": 1,
+    "element": 31,
+    "trace": [
+      {
+        "pc": "0x12b0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x12d0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_torch",
+    "ledmask": 1,
+    "index": 1,
+    "element": 65535,
+    "trace": [
+      {
+        "pc": "0x12b0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x12d0",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_preflash",
+    "ledmask": 0,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0x138c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x13ac",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_preflash",
+    "ledmask": 0,
+    "index": 1,
+    "element": 1,
+    "trace": [
+      {
+        "pc": "0x138c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x13ac",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_preflash",
+    "ledmask": 0,
+    "index": 1,
+    "element": 15,
+    "trace": [
+      {
+        "pc": "0x138c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x13ac",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_preflash",
+    "ledmask": 0,
+    "index": 1,
+    "element": 31,
+    "trace": [
+      {
+        "pc": "0x138c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x13ac",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_preflash",
+    "ledmask": 0,
+    "index": 1,
+    "element": 65535,
+    "trace": [
+      {
+        "pc": "0x138c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x13ac",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_preflash",
+    "ledmask": 1,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0x138c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x13ac",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_preflash",
+    "ledmask": 1,
+    "index": 1,
+    "element": 1,
+    "trace": [
+      {
+        "pc": "0x138c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x13ac",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_preflash",
+    "ledmask": 1,
+    "index": 1,
+    "element": 15,
+    "trace": [
+      {
+        "pc": "0x138c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x13ac",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_preflash",
+    "ledmask": 1,
+    "index": 1,
+    "element": 31,
+    "trace": [
+      {
+        "pc": "0x138c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x13ac",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_preflash",
+    "ledmask": 1,
+    "index": 1,
+    "element": 65535,
+    "trace": [
+      {
+        "pc": "0x138c",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x13ac",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_highlight",
+    "ledmask": 0,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0x1468",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x1488",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_highlight",
+    "ledmask": 0,
+    "index": 1,
+    "element": 1,
+    "trace": [
+      {
+        "pc": "0x1468",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x1488",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_highlight",
+    "ledmask": 0,
+    "index": 1,
+    "element": 15,
+    "trace": [
+      {
+        "pc": "0x1468",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x1488",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_highlight",
+    "ledmask": 0,
+    "index": 1,
+    "element": 31,
+    "trace": [
+      {
+        "pc": "0x1468",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x1488",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_highlight",
+    "ledmask": 0,
+    "index": 1,
+    "element": 65535,
+    "trace": [
+      {
+        "pc": "0x1468",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x1488",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_highlight",
+    "ledmask": 1,
+    "index": 1,
+    "element": 0,
+    "trace": [
+      {
+        "pc": "0x1468",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x1488",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_highlight",
+    "ledmask": 1,
+    "index": 1,
+    "element": 1,
+    "trace": [
+      {
+        "pc": "0x1468",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x1488",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_highlight",
+    "ledmask": 1,
+    "index": 1,
+    "element": 15,
+    "trace": [
+      {
+        "pc": "0x1468",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x1488",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_highlight",
+    "ledmask": 1,
+    "index": 1,
+    "element": 31,
+    "trace": [
+      {
+        "pc": "0x1468",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x1488",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  },
+  {
+    "function": "sprd_flash_ump9620_cfg_value_highlight",
+    "ledmask": 1,
+    "index": 1,
+    "element": 65535,
+    "trace": [
+      {
+        "pc": "0x1468",
+        "op": "regmap_update_bits_base",
+        "reg": "0x2388",
+        "mask": "0xf000",
+        "value": "0xf000"
+      },
+      {
+        "pc": "0x1488",
+        "op": "regmap_update_bits_base",
+        "reg": "0x1b4",
+        "mask": "0xf8",
+        "value": "0xf8"
+      }
+    ],
+    "return": 0
+  }
+]

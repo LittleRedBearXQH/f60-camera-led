@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-03",
+  "stage": "offline experimental candidate",
+  "target": {
+    "address": "192.168.14.173",
+    "release": "6.18.54-changxing60-bringup4",
+    "build": "#56 2026-11-30",
+    "raw_config_sha256": "27b5353cfa0bec324b68028b9253ccdd321db1cb4976926a2a20e9940ea0dd43",
+    "running_vmlinux_btf_sha256": "8b80d59a7e4f216d114a0f8ad47cd05e80c904ab9cd1c24de4c4cee18ba93128",
+    "running_iommu_btf_sha256": "85bf896691235a40c7f9a22faeb46cd6d01722cb7ba8c8b49fb1333d08f1f52d",
+    "firmware_source_dirty": true
+  },
+  "sources": {
+    "linux": "020b970e351eee3887e6caaf2d653926e7086e44",
+    "board": "7ce1306537770bebc45995e928131ad8c6f59971",
+    "vendor-t": "3e67cd6dffcff7858c8f7a21066b50913bf40646",
+    "camera-6.18": "ddcb10f58cacbad82c0277f539935aa4d642aaea",
+    "bsp": "becb9f7d796c806c2923cd0de732217d4c1188e7"
+  },
+  "compiler": "Debian clang version 18.1.8 (18+b1)",
+  "effective_config_sha256": "ca256a3e927ec09da50bedb4624fa75d84fc8423b6c37240d51698857aa43ed0",
+  "effective_config_matches_target": true,
+  "full_kernel_build_exit": 0,
+  "external_modules_build_exit": 0,
+  "kernel_symvers_sha256": "7cbb4bf546d330bdcf04c26d432a0f0683d7d255a4b5bd83a786c4ecb783b6e8",
+  "vmlinux_sha256": "5b81402700714b44f0dfcca16edbad3f1b21c9189355063f10f2e443beea8237",
+  "native_binary_sha256": "ce884c7ee50bc2c641ce88baedc5567deedb4f3f9e97eaeeceb02a2bd82dcf9c",
+  "factory_input_sha256": {
+    "selected_reference_tar": "5a76c26d43b94c929a22a5d6a4b5622278f30bf1bab9e57027148836a22d6a8a",
+    "vendor_dlkm_image": "e6504799a2265423d5a2d90eb9eb5a53705edd4a42b47a1c6245cdecb193a79c"
+  },
+  "hardware_tested": false,
+  "installed_on_target": false,
+  "full_android_hal_ported": false,
+  "native_raw_capture_hardware_tested": false,
+  "abi_check_scope": "17 structure storage comparisons + 3 private IOMMU layout/prefix comparisons; see abi/",
+  "limitations": [
+    "This is not proof of functioning capture, calibrated LED current, or complete kernel binary ABI identity.",
+    "The factory firmware records source_dirty=true.",
+    "Android HAL, ISP algorithms, AE/AWB/AF, JPEG/video and V4L2 integration remain incomplete."
+  ]
+}

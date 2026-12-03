@@ -1,0 +1,32 @@
+{
+  "modules": {
+    "f60_camsys_pd.ko": {
+      "sha256": "ee679a59ae1a0f173ebb984adae2859af2125010206874002d637d570c571074",
+      "bytes": 19600,
+      "vermagic": "6.18.54-changxing60-bringup4 SMP mod_unload aarch64",
+      "resolved_imports": 22
+    },
+    "sprd_camera.ko": {
+      "sha256": "c8f7e123e4ee0211d22fa16ee2196489227eed4b4fa76345a473872fc82024ad",
+      "bytes": 1329768,
+      "vermagic": "6.18.54-changxing60-bringup4 SMP mod_unload aarch64",
+      "resolved_imports": 153
+    },
+    "sprd_flash_drv.ko": {
+      "sha256": "8dd84a2b04d25dd1f55dc3d1706eba5611c85f32dedab0444b45c57b48a86b2b",
+      "bytes": 17400,
+      "vermagic": "6.18.54-changxing60-bringup4 SMP mod_unload aarch64",
+      "resolved_imports": 12
+    },
+    "sprd_sensor.ko": {
+      "sha256": "3ac0aeadc7fba92488655b3a1204b973bd8fa6050123b0e61ac18a7273e54766",
+      "bytes": 135336,
+      "vermagic": "6.18.54-changxing60-bringup4 SMP mod_unload aarch64",
+      "resolved_imports": 69
+    }
+  },
+  "artifacts": {
+    "f60-camera-r3.tar.gz": "8fa6785f29bef267ff66749252cb45860e598345652aec90b5a1ff92f6dabcbe",
+    "f60-camera-r3-sources.tar.gz": "8cccc710ddbe0ff618cc1afcb3d5f2d13d624cc7dd41114233bcc4962c28702f"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-03",
+  "target_kernel": "6.18.54-changxing60-bringup4 #56",
+  "front_sensor": "GC02M3",
+  "rear_sensor": "OV13B10",
+  "front_and_rear_real_scene_raw_capture_verified": true,
+  "flashlight_three_100ms_pulses_visually_confirmed_by_user": true,
+  "camera_dmabuf_leak_fixed": true,
+  "all_test_modules_unloaded": true,
+  "autoload_configured": false,
+  "full_color_isp_af_video_or_v4l2_available": false
+}
